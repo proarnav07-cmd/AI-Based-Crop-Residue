@@ -82,6 +82,28 @@ The three tests cover:
 2. Close-sowing rejection of options that take too long.
 3. SQLite save approval enforcement.
 
+## Deploy to Streamlit Community Cloud
+
+The app is ready to deploy from a GitHub repository. The repository root must
+contain `app.py` and `requirements.txt`; this folder already has that layout.
+
+1. Create a public GitHub repository.
+2. Push this folder's `main` branch to that repository.
+3. Open Streamlit Community Cloud and choose **New app**.
+4. Select the GitHub repository, branch `main`, and main file `app.py`.
+5. In **Advanced settings → Secrets**, add:
+
+```toml
+GEMINI_API_KEY = "your-key"
+GEMINI_MODEL = "gemini-2.0-flash"
+```
+
+The key is optional. If it is blank or unavailable, the app uses the local
+Python results and shows a Gemini fallback message.
+
+The current local Git repository has already been initialized and committed.
+The remote GitHub repository and authentication still need to be completed.
+
 ## Demo demand
 
 The starter demand file has a demo district named **Demo District** and crop

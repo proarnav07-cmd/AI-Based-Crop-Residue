@@ -1,6 +1,7 @@
 """Streamlit UI for the crop residue circular economy system."""
 
 from pathlib import Path
+import os
 import sqlite3
 
 import pandas as pd
@@ -295,6 +296,15 @@ def history_page():
 
 
 def main():
+    # Streamlit Community Cloud stores secrets separately from a .env file.
+    for key in ("GEMINI_API_KEY", "GEMINI_MODEL"):
+        try:
+            value = st.secrets[key]
+        except (KeyError, FileNotFoundError):
+            value = None
+        if value:
+            os.environ[key] = str(value)
+
     target_page = st.session_state.pop("target_page", None)
     if target_page:
         st.session_state["page_choice"] = target_page
