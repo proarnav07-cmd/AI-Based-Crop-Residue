@@ -30,13 +30,24 @@ def _summary(state):
         for item in comparisons
     ]
     return {
+        "assessment": {
+            "total_residue_tonnes": state.get("assessment", {}).get(
+                "residue_tonnes"
+            ),
+            "already_reused_tonnes": state.get("assessment", {}).get(
+                "already_reused_tonnes"
+            ),
+            "surplus_tonnes": state.get("assessment", {}).get(
+                "surplus_tonnes"
+            ),
+        },
         "best_option": best["title"] if best else None,
         "python_calculated_values": values,
         "warning": "Use only these values. Do not recalculate or invent prices, buyers, or facts.",
     }
 
 
-def explain(state):
+def explain(state, language="English"):
     """Explain Python-calculated results; return a safe fallback on any API error."""
     api_key = os.getenv("GEMINI_API_KEY", "").strip()
     model = os.getenv("GEMINI_MODEL", "gemini-2.0-flash").strip()
@@ -47,8 +58,16 @@ def explain(state):
         "https://generativelanguage.googleapis.com/v1beta/models/"
         f"{model}:generateContent?key={api_key}"
     )
+    language_instruction = (
+        "Respond in Hindi using simple farmer-friendly language."
+        if language.casefold() in {"hi", "hindi"}
+        else "Respond in plain English."
+    )
     prompt = (
-        "You are a simple agricultural assistant. Explain the JSON in plain English "
+        "You are a simple agricultural assistant. Explain the JSON in simple "
+        "farmer-friendly language. "
+        + language_instruction
+        + " "
         "for a first-year student and farmer. Do not calculate, add prices, add buyers, "
         "or claim certainty. Mention that SAMPLE values need officer verification.\n"
         + json.dumps(_summary(state), ensure_ascii=False)

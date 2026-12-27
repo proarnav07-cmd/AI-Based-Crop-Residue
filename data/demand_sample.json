@@ -3,7 +3,7 @@
   "districts": {
     "Demo District": {
       "Rice": {
-        "demand": "SAMPLE demand reported",
+        "demand": "Nearby demand reported",
         "price_per_tonne": 800,
         "source": "SAMPLE demo demand and price"
       }

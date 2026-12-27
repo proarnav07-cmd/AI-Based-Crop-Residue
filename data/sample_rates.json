@@ -18,6 +18,7 @@
     "compost": {
       "title": "Composting",
       "cost_per_acre": 1200,
+      "processing_cost_per_tonne": 500,
       "time_days": 30,
       "emission_factor": 0.60,
       "transport_required": false,
@@ -33,6 +34,7 @@
     "mulching": {
       "title": "Mulching / in-field use",
       "cost_per_acre": 800,
+      "processing_cost_per_tonne": 400,
       "time_days": 2,
       "emission_factor": 0.50,
       "transport_required": false,
@@ -47,6 +49,7 @@
     "fodder": {
       "title": "Fodder use",
       "cost_per_acre": 500,
+      "processing_cost_per_tonne": 300,
       "time_days": 7,
       "emission_factor": 0.25,
       "transport_required": true,
@@ -61,6 +64,7 @@
     "mushroom": {
       "title": "Mushroom farming",
       "cost_per_acre": 1500,
+      "processing_cost_per_tonne": 700,
       "time_days": 20,
       "emission_factor": 0.40,
       "transport_required": true,
@@ -75,6 +79,7 @@
     "biogas": {
       "title": "Biogas",
       "cost_per_acre": 2500,
+      "processing_cost_per_tonne": 900,
       "time_days": 45,
       "emission_factor": 0.75,
       "transport_required": false,
@@ -89,6 +94,7 @@
     "biomass_sale": {
       "title": "Biomass sale",
       "cost_per_acre": 900,
+      "processing_cost_per_tonne": 450,
       "time_days": 2,
       "emission_factor": 0.70,
       "transport_required": true,

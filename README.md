@@ -14,6 +14,20 @@ biomass sale as alternatives to burning residue.
   The app is designed for the free-tier Gemini API; no paid service is required.
 - Check all results with an agriculture officer before spending money.
 
+## Farmer-centered surplus flow
+
+The app does not assume every residue amount is waste. It first asks what the
+farmer already uses or sells, then calculates:
+
+```text
+true surplus = total residue - already reused residue
+```
+
+For field residue, total residue uses the crop ratio. For processing residue
+such as rice husk, bran, oilcake, or bagasse, the farmer enters the actual
+quantity directly. If the true surplus is zero, the app stops and does not
+recommend a fake option.
+
 ## Folder structure
 
 ```text
@@ -114,7 +128,9 @@ income is zero.
 ## Calculation sources
 
 - Residue: `field area × yield per acre × residue-to-crop ratio`.
-- Cost: `field area × SAMPLE cost per acre + transport cost`.
+- Processing residue: `farmer-entered actual quantity`.
+- True surplus: `total residue - already reused residue`.
+- Cost: field `area × SAMPLE cost per acre`; processing `surplus × SAMPLE cost per tonne`; plus transport.
 - Transport: `distance × transport rate` (rate is INR per km).
 - Income: `SAMPLE price × residue tonnes`, only when SAMPLE demand is known.
 - Net: `income - cost`.

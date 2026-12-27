@@ -10,7 +10,7 @@ import streamlit as st
 from agents import Orchestrator
 from db import get_history, save_plan
 from gemini import explain
-from i18n import tr
+from i18n import localize, tr
 
 
 st.set_page_config(
@@ -22,16 +22,210 @@ st.set_page_config(
 st.markdown(
     """
     <style>
-    .stApp { background: #f6fbf7; }
-    [data-testid="stSidebar"] { background: #e9f7ec; }
-    h1, h2, h3 { color: #176b35; }
-    .stButton > button {
-        background: #247a45; color: white; border: none; border-radius: 10px;
+    :root {
+        --ink: #17251f;
+        --muted: #52645b;
+        --green-dark: #0b3b2a;
+        --line: #dbe7df;
     }
-    .stMetric { background: white; border-radius: 12px; padding: 10px; }
+    html, body, .stApp {
+        background: #f4f7f2 !important;
+        color: var(--ink) !important;
+    }
+    [data-testid="stAppViewContainer"] {
+        background: radial-gradient(circle at 85% 0%, #d8f2e2 0, #f4f7f2 32%, #f4f7f2 100%) !important;
+        color: var(--ink) !important;
+    }
+    [data-testid="stAppViewContainer"] p,
+    [data-testid="stAppViewContainer"] li,
+    [data-testid="stAppViewContainer"] label,
+    [data-testid="stAppViewContainer"] code {
+        color: var(--ink) !important;
+    }
+    [data-testid="stAppViewContainer"] h1,
+    [data-testid="stAppViewContainer"] h2,
+    [data-testid="stAppViewContainer"] h3 {
+        color: var(--green-dark) !important;
+        font-weight: 750;
+        letter-spacing: -0.02em;
+    }
+    [data-testid="stSidebar"] {
+        background: linear-gradient(180deg, #12372a 0%, #0b2a20 100%) !important;
+        border-right: 1px solid rgba(255,255,255,.12);
+    }
+    [data-testid="stSidebar"] p,
+    [data-testid="stSidebar"] label,
+    [data-testid="stSidebar"] span {
+        color: #f7fffb !important;
+    }
+    [data-testid="stSidebar"] [role="radio"] {
+        border-color: #b8d6c8 !important;
+    }
+    [data-testid="stForm"] {
+        background: #ffffff;
+        border: 1px solid var(--line);
+        border-radius: 22px;
+        padding: 28px;
+        box-shadow: 0 16px 45px rgba(33, 65, 50, .10);
+    }
+    [data-testid="stMetric"] {
+        background: #ffffff;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 18px;
+        box-shadow: 0 10px 28px rgba(33, 65, 50, .08);
+    }
+    [data-testid="stMetricLabel"] p,
+    [data-testid="stMetricValue"] {
+        color: var(--ink) !important;
+    }
+    header[data-testid="stHeader"] {
+        display: none;
+    }
+    [data-testid="stToolbar"] {
+        visibility: hidden;
+    }
+    footer {
+        visibility: hidden;
+    }
+    .stButton > button {
+        background: linear-gradient(135deg, #207a49, #0f5a35);
+        color: #ffffff !important;
+        border: none;
+        border-radius: 12px;
+        padding: 0.65rem 1.15rem;
+        font-weight: 700;
+        box-shadow: 0 8px 20px rgba(23, 107, 53, .22);
+    }
+    .stButton > button:hover {
+        background: linear-gradient(135deg, #259357, #176b35);
+        box-shadow: 0 10px 26px rgba(23, 107, 53, .30);
+    }
+    [data-testid="stDataFrame"],
+    [data-testid="stTable"] {
+        background: #ffffff;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 10px 28px rgba(33, 65, 50, .08);
+    }
+    [data-testid="stExpander"] {
+        background: #ffffff;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+    }
+    .hero {
+        background: linear-gradient(120deg, #0d3b2a 0%, #176b35 55%, #31a267 100%);
+        border-radius: 26px;
+        padding: 34px 38px;
+        margin: 8px 0 28px 0;
+        box-shadow: 0 22px 55px rgba(16, 73, 48, .20);
+    }
+    .hero h1,
+    .hero p,
+    .hero span {
+        color: #ffffff !important;
+    }
+    .hero h1 {
+        font-size: clamp(2rem, 4vw, 3.2rem);
+        margin: 8px 0 12px 0;
+    }
+    .hero p {
+        font-size: 1.08rem;
+        max-width: 760px;
+        margin: 0;
+        opacity: .92;
+    }
+    .hero-kicker {
+        display: inline-block;
+        background: rgba(255,255,255,.16);
+        border: 1px solid rgba(255,255,255,.25);
+        border-radius: 999px;
+        padding: 6px 12px;
+        font-size: .78rem;
+        font-weight: 750;
+        letter-spacing: .08em;
+        text-transform: uppercase;
+    }
+    .pipeline-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+        margin: 10px 0 24px 0;
+    }
+    .pipeline-card {
+        background: #ffffff;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 20px;
+        min-height: 138px;
+        box-shadow: 0 10px 28px rgba(33, 65, 50, .08);
+    }
+    .pipeline-card strong {
+        color: var(--green-dark) !important;
+        display: block;
+        margin-bottom: 8px;
+        font-size: 1.05rem;
+    }
+    .pipeline-card span {
+        color: var(--muted) !important;
+        line-height: 1.45;
+    }
+    .decision-card {
+        background: linear-gradient(135deg, #ffffff 0%, #eef8f1 100%);
+        border: 1px solid #bddbc8;
+        border-radius: 22px;
+        padding: 26px;
+        margin: 18px 0 24px 0;
+        box-shadow: 0 16px 45px rgba(33, 65, 50, .12);
+    }
+    .decision-card .eyebrow {
+        color: #176b35 !important;
+        font-size: .78rem;
+        font-weight: 800;
+        letter-spacing: .08em;
+        text-transform: uppercase;
+    }
+    .decision-card h2 {
+        margin: 8px 0 10px 0;
+        font-size: clamp(1.7rem, 3vw, 2.35rem);
+    }
+    .decision-card p {
+        color: #33463c !important;
+        max-width: 760px;
+        margin-bottom: 18px;
+    }
+    .decision-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+    }
+    .decision-stat {
+        background: #ffffff;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 12px 14px;
+    }
+    .decision-stat strong,
+    .decision-stat span {
+        display: block;
+    }
+    .decision-stat strong {
+        color: #176b35 !important;
+        font-size: 1.15rem;
+    }
+    .decision-stat span {
+        color: #52645b !important;
+        font-size: .82rem;
+    }
     @media (max-width: 700px) {
         .stDataFrame { font-size: 12px; }
         h1 { font-size: 28px; }
+        [data-testid="stForm"] { padding: 18px; border-radius: 16px; }
+        .hero { padding: 26px 22px; border-radius: 20px; }
+        .pipeline-grid { grid-template-columns: 1fr; }
+        .pipeline-card { min-height: auto; }
+        .decision-grid { grid-template-columns: 1fr; }
     }
     </style>
     """,
@@ -44,50 +238,199 @@ def _lang():
     return "hi" if choice == "हिंदी" else "en"
 
 
+def _l(value):
+    return localize(_lang(), value)
+
+
+def _seed_defaults(force=False):
+    defaults = {
+        "wizard_step": 1,
+        "farmer_name": "Ravi Kumar",
+        "district": "Demo District",
+        "crop": "Rice",
+        "residue_source_choice": "Field residue",
+        "field_area": "2",
+        "expected_yield": "3",
+        "actual_residue_tonnes": "4",
+        "residue_type_field": "Rice straw",
+        "residue_type_processing": "Rice husk",
+        "reuse_methods": ["Fodder", "Household fuel"],
+        "already_reused_tonnes": "3",
+        "available_machines": ["Mulcher", "Baler", "Transport vehicle"],
+        "days_until_sowing": "100",
+        "budget": "100000",
+        "moisture": "Dry",
+        "distance": "10",
+        "transport_rate": "5",
+    }
+    for key, value in defaults.items():
+        if force or key not in st.session_state:
+            st.session_state[key] = value
+
+
 def _show_warning(state):
     st.warning(tr(_lang(), "low_confidence") + ": " + tr(_lang(), "officer"))
     for warning in state.get("warnings", []):
-        st.caption("• " + warning)
+        st.caption("• " + _l(warning))
 
 
 def home_page():
     lang = _lang()
-    st.title(tr(lang, "home_title"))
-    st.write(tr(lang, "home_intro"))
-    st.info(tr(lang, "home_note"))
-
-    st.subheader("4-step Python agent pipeline")
-    c1, c2, c3, c4 = st.columns(4)
-    c1.markdown("**1. Assessment**\n\nResidue quantity")
-    c2.markdown("**2. Options**\n\nLocal RAG + rejection")
-    c3.markdown("**3. Cost & Impact**\n\nPython calculations")
-    c4.markdown("**4. Action Plan**\n\nBest + backup")
+    st.markdown(
+        f"""
+        <section class="hero">
+          <span class="hero-kicker">{_l("Local farm decision tool")}</span>
+          <h1>{tr(lang, "home_title")}</h1>
+          <p>{tr(lang, "home_intro")}</p>
+        </section>
+        """,
+        unsafe_allow_html=True,
+    )
+    st.markdown(
+        f"""
+        <div class="pipeline-grid">
+          <div class="pipeline-card"><strong>1. {_l("Assessment")}</strong><span>{_l("Estimate residue quantity with a stated ratio.")}</span></div>
+          <div class="pipeline-card"><strong>2. {_l("Options")}</strong><span>{_l("Retrieve local knowledge and reject unsuitable choices.")}</span></div>
+          <div class="pipeline-card"><strong>3. {_l("Cost & Impact")}</strong><span>{_l("Calculate cost, income, net result, time, and emissions.")}</span></div>
+          <div class="pipeline-card"><strong>4. {_l("Action Plan")}</strong><span>{_l("Choose the best option, backup, and dated steps.")}</span></div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
     st.markdown(
-        """
-        **How to use**
-        1. Open **Farm input** and enter all fields.
-        2. Review the results and source assumptions.
-        3. Open **Action plan**, approve it, and optionally save it.
-        4. Open **History** to see approved plans.
-
-        `SAMPLE` means starter demo data. The app never treats unknown demand as income.
+        f"""
+        **A useful 60-second check**
+        1. {_l("Tell us what residue is available.")}
+        2. {_l("Tell us what is already reused.")}
+        3. {_l("Get one clear next action for the true surplus.")}
         """
     )
+    c1, c2 = st.columns(2)
+    if c1.button(tr(lang, "start_check"), width="stretch"):
+        _seed_defaults()
+        st.session_state["wizard_step"] = 1
+        st.session_state["target_page"] = "form"
+        st.rerun()
+    if c2.button(tr(lang, "try_demo"), width="stretch"):
+        _seed_defaults(force=True)
+        st.session_state["wizard_step"] = 1
+        st.session_state["target_page"] = "form"
+        st.rerun()
 
 
 def form_page():
     lang = _lang()
+    _seed_defaults()
     st.title(tr(lang, "form_title"))
-    with st.form("farm_form"):
-        farmer_name = st.text_input(tr(lang, "farmer_name"))
-        district = st.text_input(tr(lang, "district"))
-        crop = st.selectbox(tr(lang, "crop"), ["Rice", "Wheat", "Maize", "Sugarcane", "Cotton"])
-        field_area = st.text_input(tr(lang, "area"), help="Example: 2")
-        expected_yield = st.text_input(
-            tr(lang, "yield"), help="Example: 3 tonnes per acre"
+    step = st.session_state.get("wizard_step", 1)
+    st.progress(step / 3)
+    st.caption(tr(lang, "step_progress", step=step))
+
+    if step == 1:
+        st.subheader(tr(lang, "residue_question"))
+        source_choice = st.radio(
+            tr(lang, "residue_source"),
+            [_l("Field residue"), _l("Processing residue")],
+            key="residue_source_choice",
+            horizontal=True,
         )
-        machines = st.multiselect(
+        residue_source = (
+            "Field residue"
+            if source_choice == _l("Field residue")
+            else "Processing residue"
+        )
+        st.selectbox(
+            tr(lang, "crop"),
+            ["Rice", "Wheat", "Maize", "Sugarcane", "Cotton"],
+            format_func=_l,
+            key="crop",
+        )
+        if residue_source == "Field residue":
+            st.selectbox(
+                tr(lang, "residue_type"),
+                [
+                    "Rice straw",
+                    "Wheat straw",
+                    "Maize stover",
+                    "Sugarcane trash",
+                    "Cotton stalk",
+                ],
+                format_func=_l,
+                key="residue_type_field",
+            )
+            st.text_input(tr(lang, "area"), key="field_area", help=_l("Example: 2"))
+            st.text_input(
+                tr(lang, "yield"),
+                key="expected_yield",
+                help=_l("Example: 3 tonnes per acre"),
+            )
+        else:
+            st.selectbox(
+                tr(lang, "residue_type"),
+                [
+                    "Rice bran",
+                    "Rice husk",
+                    "Oilcake",
+                    "Bagasse",
+                    "Other processing residue",
+                ],
+                format_func=_l,
+                key="residue_type_processing",
+            )
+            st.text_input(
+                tr(lang, "actual_residue"),
+                key="actual_residue_tonnes",
+                help=_l("Example: 4 tonnes of rice husk or bran"),
+            )
+        if st.button(tr(lang, "next_reuse"), width="stretch"):
+            st.session_state["wizard_step"] = 2
+            st.rerun()
+
+    elif step == 2:
+        st.subheader(tr(lang, "reuse_question"))
+        st.text_input(tr(lang, "farmer_name"), key="farmer_name")
+        st.text_input(tr(lang, "district"), key="district")
+        st.multiselect(
+            tr(lang, "reuse_methods"),
+            [
+                "Fodder",
+                "Household fuel",
+                "Compost",
+                "Sold",
+                "Animal bedding",
+                "Other",
+            ],
+            format_func=_l,
+            key="reuse_methods",
+        )
+        st.text_input(
+            tr(lang, "already_reused"),
+            key="already_reused_tonnes",
+            help=_l("Tonnes already used or sold; enter 0 if none."),
+        )
+        c1, c2 = st.columns(2)
+        if c1.button(tr(lang, "back"), width="stretch"):
+            st.session_state["wizard_step"] = 1
+            st.rerun()
+        if c2.button(tr(lang, "next_limits"), width="stretch"):
+            st.session_state["wizard_step"] = 3
+            st.rerun()
+
+    else:
+        st.subheader(tr(lang, "limits_question"))
+        st.text_input(
+            tr(lang, "days"), key="days_until_sowing", help=_l("Example: 10")
+        )
+        st.text_input(tr(lang, "budget"), key="budget", help=_l("Example: 5000"))
+        st.radio(
+            tr(lang, "moisture"),
+            ["Dry", "Wet"],
+            format_func=_l,
+            key="moisture",
+            horizontal=True,
+        )
+        st.multiselect(
             tr(lang, "machines"),
             [
                 "No machine",
@@ -97,62 +440,92 @@ def form_page():
                 "Transport vehicle",
                 "Biogas digester",
             ],
+            format_func=_l,
+            key="available_machines",
         )
-        days = st.text_input(tr(lang, "days"), help="Example: 10")
-        budget = st.text_input(tr(lang, "budget"), help="Example: 5000")
-        residue_type = st.selectbox(
-            tr(lang, "residue_type"),
-            [
-                "Rice straw",
-                "Wheat straw",
-                "Maize stover",
-                "Sugarcane trash",
-                "Cotton stalk",
-            ],
+        st.text_input(
+            tr(lang, "distance"),
+            key="distance",
+            help=_l("Example: 10"),
         )
-        moisture = st.radio(tr(lang, "moisture"), ["Dry", "Wet"], horizontal=True)
-        distance = st.text_input(tr(lang, "distance"), help="Example: 10")
-        transport_rate = st.text_input(
-            tr(lang, "transport_rate"), help="Example: 5 INR per km"
+        st.text_input(
+            tr(lang, "transport_rate"),
+            key="transport_rate",
+            help=_l("Example: 5 INR per km"),
         )
-        submitted = st.form_submit_button(tr(lang, "run"))
-
-    if submitted:
-        raw = {
-            "farmer_name": farmer_name,
-            "district": district,
-            "crop": crop,
-            "field_area": field_area,
-            "expected_yield": expected_yield,
-            "available_machines": machines,
-            "days_until_sowing": days,
-            "budget": budget,
-            "residue_type": residue_type,
-            "moisture": moisture,
-            "distance": distance,
-            "transport_rate": transport_rate,
-        }
-        progress_placeholder = st.empty()
-        progress_bar = st.progress(0)
-        step = {"count": 0}
-
-        def callback(agent, message):
-            step["count"] += 1
-            progress_placeholder.info(f"{agent}: {message}")
-            progress_bar.progress(min(step["count"] * 20, 100))
-
-        state = Orchestrator().run(raw, callback)
-        st.session_state["state"] = state
-        if state["run_status"] == "complete":
-            state["gemini_note"] = explain(state)
-            st.session_state["target_page"] = "results"
-            st.success("Assessment complete.")
+        c1, c2 = st.columns(2)
+        if c1.button(tr(lang, "back"), width="stretch"):
+            st.session_state["wizard_step"] = 2
             st.rerun()
-        else:
-            if state["missing"]:
-                st.error(tr(lang, "missing") + ": " + ", ".join(state["missing"]))
-            if state["invalid"]:
-                st.error(tr(lang, "invalid") + ": " + ", ".join(state["invalid"]))
+        if c2.button(tr(lang, "run"), width="stretch"):
+            source = st.session_state["residue_source_choice"]
+            residue_source = (
+                "Field residue"
+                if source == tr(lang, "field_residue")
+                else "Processing residue"
+            )
+            residue_type = (
+                st.session_state["residue_type_field"]
+                if residue_source == "Field residue"
+                else st.session_state["residue_type_processing"]
+            )
+            raw = {
+                "farmer_name": st.session_state["farmer_name"],
+                "district": st.session_state["district"],
+                "crop": st.session_state["crop"],
+                "residue_source": residue_source,
+                "field_area": (
+                    st.session_state["field_area"]
+                    if residue_source == "Field residue"
+                    else None
+                ),
+                "expected_yield": (
+                    st.session_state["expected_yield"]
+                    if residue_source == "Field residue"
+                    else None
+                ),
+                "actual_residue_tonnes": (
+                    st.session_state["actual_residue_tonnes"]
+                    if residue_source == "Processing residue"
+                    else None
+                ),
+                "available_machines": st.session_state["available_machines"],
+                "days_until_sowing": st.session_state["days_until_sowing"],
+                "budget": st.session_state["budget"],
+                "residue_type": residue_type,
+                "reuse_methods": st.session_state["reuse_methods"],
+                "already_reused_tonnes": st.session_state[
+                    "already_reused_tonnes"
+                ],
+                "moisture": st.session_state["moisture"],
+                "distance": st.session_state["distance"],
+                "transport_rate": st.session_state["transport_rate"],
+            }
+            progress_placeholder = st.empty()
+            progress_bar = st.progress(0)
+            step_count = {"count": 0}
+
+            def callback(agent, message):
+                step_count["count"] += 1
+                progress_placeholder.info(f"{_l(agent)}: {_l(message)}")
+                progress_bar.progress(min(step_count["count"] * 20, 100))
+
+            state = Orchestrator().run(raw, callback)
+            st.session_state["state"] = state
+            if state["run_status"] == "complete":
+                state["gemini_note"] = explain(state, language=lang)
+                st.session_state["target_page"] = "results"
+                st.success(tr(lang, "assessment_complete"))
+                st.rerun()
+            else:
+                if state["missing"]:
+                    st.error(
+                        tr(lang, "missing") + ": " + ", ".join(_l(item) for item in state["missing"])
+                    )
+                if state["invalid"]:
+                    st.error(
+                        tr(lang, "invalid") + ": " + ", ".join(_l(item) for item in state["invalid"])
+                    )
 
 
 def results_page():
@@ -166,58 +539,152 @@ def results_page():
     _show_warning(state)
 
     assessment = state["assessment"]
+    st.info(
+        "**" + tr(
+            lang,
+            "true_surplus_note",
+            total=f"{assessment['residue_tonnes']:,.2f}",
+            reused=f"{assessment['already_reused_tonnes']:,.2f}",
+            surplus=f"{assessment['surplus_tonnes']:,.2f}",
+        ) + "**"
+    )
     c1, c2, c3 = st.columns(3)
-    c1.metric("Crop yield (tonnes)", assessment["crop_yield_tonnes"])
-    c2.metric("Residue (tonnes)", assessment["residue_tonnes"])
-    c3.metric("Residue ratio", assessment["ratio"])
+    c1.metric("Total residue (tonnes)", assessment["residue_tonnes"])
+    c2.metric("Already reused (tonnes)", assessment["already_reused_tonnes"])
+    c3.metric("True surplus (tonnes)", assessment["surplus_tonnes"])
     st.caption(
-        f"{tr(lang, 'source')}: {assessment['source']}; "
-        f"formula = {assessment['formula']}; "
-        f"assumption = {assessment['assumption']}."
+        f"{tr(lang, 'source')}: {_l(assessment['source'])}; "
+        f"{_l('Formula')} = {_l(assessment['formula'])}; "
+        f"{_l('Assumption')} = {_l(assessment['assumption'])}."
     )
 
-    rows = []
-    for item in state["comparisons"]:
-        rows.append(
-            {
-                "Option": item["title"],
-                "Status": item["status"],
-                "Feasibility": item["feasibility"],
-                "Cost (INR)": item["cost"],
-                "Income (INR)": item["income"],
-                "Net (INR)": item["net"],
-                "Time (days)": item["time_days"],
-                "Emissions avoided (tCO2e)": item["emissions_avoided"],
-                "Transport (INR)": item["transport_cost"],
-                "Nearby demand": item["nearby_demand"],
-                "Reason": item["reason"],
-            }
+    plan = state["action_plan"]
+    best = plan["best"]
+    if best:
+        first_step = plan["best_steps"][0] if plan["best_steps"] else None
+        first_step_text = (
+            _l(first_step["text"]) if first_step else _l("Ask an agriculture officer.")
         )
-    st.dataframe(pd.DataFrame(rows), width="stretch", hide_index=True)
+        st.markdown(
+            f"""
+            <section class="decision-card">
+              <span class="eyebrow">{tr(lang, "do_this_next")}</span>
+              <h2>{_l(best["title"])}</h2>
+              <p>{_l(best["reason"])} {_l("Today")}: {first_step_text}</p>
+              <div class="decision-grid">
+                <div class="decision-stat"><strong>₹ {best["net"]:,.0f}</strong><span>{tr(lang, "net_result")}</span></div>
+                <div class="decision-stat"><strong>{best["time_days"]} {_l("days")}</strong><span>{_l("Time needed")}</span></div>
+                <div class="decision-stat"><strong>{_l(best["nearby_demand"])}</strong><span>{tr(lang, "nearby_demand")}</span></div>
+              </div>
+            </section>
+            """,
+            unsafe_allow_html=True,
+        )
+        st.success(f"{tr(lang, 'farmer_action')}: {_l(plan['today_action'])}")
+        st.warning(f"{tr(lang, 'before_spending')}: {_l(plan['before_spending'])}")
+        if plan["backup"]:
+            st.info(
+                f"{tr(lang, 'backup_prefix')}: {_l(plan['backup']['title'])} — "
+                f"{_l(plan['backup']['reason'])}"
+            )
+        c1, c2 = st.columns(2)
+        if c1.button(tr(lang, "open_plan"), width="stretch"):
+            st.session_state["target_page"] = "plan"
+            st.rerun()
+        if c2.button(tr(lang, "start_another"), width="stretch"):
+            st.session_state["wizard_step"] = 1
+            st.session_state["target_page"] = "form"
+            st.rerun()
 
-    chart_data = pd.DataFrame(
-        [
-            {"Option": item["title"], "Net (INR)": item["net"]}
-            for item in state["comparisons"]
-        ]
-    ).set_index("Option")
-    st.bar_chart(chart_data)
+    if state["comparisons"]:
+        st.subheader(tr(lang, "all_options"))
+        st.caption(
+            tr(lang, "score_note")
+        )
+        with st.expander(tr(lang, "score_how")):
+            st.write(tr(lang, "score_basis"))
+        ranked = sorted(
+            state["comparisons"],
+            key=lambda item: item["usefulness"],
+            reverse=True,
+        )
+        for rank, item in enumerate(ranked, start=1):
+            score = item["usefulness"]
+            with st.container(border=True):
+                heading, score_col = st.columns([4, 1])
+                with heading:
+                    st.markdown(f"### {rank}. {_l(item['title'])}")
+                    status_text = f"{_l(item['status'])} · {_l(item['feasibility'])}"
+                    st.caption(status_text)
+                with score_col:
+                    st.metric(tr(lang, "usefulness"), f"{score}%")
+                st.progress(
+                    score / 100,
+                    text=tr(lang, "practical_usefulness", score=score),
+                )
+                detail_cols = st.columns(5)
+                detail_cols[0].metric(tr(lang, "cost_label"), f"₹ {item['cost']:,.0f}")
+                detail_cols[1].metric(tr(lang, "income_label"), f"₹ {item['income']:,.0f}")
+                detail_cols[2].metric(tr(lang, "net_label"), f"₹ {item['net']:,.0f}")
+                detail_cols[3].metric(tr(lang, "time_label"), f"{item['time_days']} {_l('days')}")
+                detail_cols[4].metric(
+                    tr(lang, "emissions_label"),
+                    f"{item['emissions_avoided']} {_l('tonnes')}",
+                )
+                if item["status"] == "Rejected":
+                    st.error(f"{tr(lang, 'not_practical')}: {_l(item['reason'])}")
+                else:
+                    st.info(_l(item["reason"]))
+                st.caption(f"{tr(lang, 'nearby_demand')}: {_l(item['nearby_demand'])}")
+
+        with st.expander(tr(lang, "detail_table")):
+            rows = [
+                {
+                    tr(lang, "Option"): _l(item["title"]),
+                    f"{tr(lang, 'usefulness')} (%)": item["usefulness"],
+                    tr(lang, "Status"): _l(item["status"]),
+                    tr(lang, "feasibility"): _l(item["feasibility"]),
+                    f"{tr(lang, 'cost_label')} (₹)": item["cost"],
+                    f"{tr(lang, 'income_label')} (₹)": item["income"],
+                    tr(lang, "net_label"): item["net"],
+                    f"{tr(lang, 'time_label')} ({_l('days')})": item["time_days"],
+                    tr(lang, "emissions_label"): item["emissions_avoided"],
+                    f"{tr(lang, 'Transport')} (₹)": item["transport_cost"],
+                    tr(lang, "nearby_demand"): _l(item["nearby_demand"]),
+                    tr(lang, "Reason"): _l(item["reason"]),
+                }
+                for item in ranked
+            ]
+            st.dataframe(pd.DataFrame(rows), width="stretch", hide_index=True)
+            chart_data = pd.DataFrame(
+                [
+                {tr(lang, "Option"): _l(item["title"]), f"{tr(lang, 'usefulness')} (%)": item["usefulness"]}
+                    for item in ranked
+                ]
+            ).set_index("Option")
+            st.bar_chart(chart_data)
+    else:
+        st.info(tr(lang, "No surplus residue remains after existing reuse. No new option is needed."))
+        st.success(_l(plan["today_action"]))
 
     st.subheader(tr(lang, "source"))
     for item in state["comparisons"]:
-        with st.expander(item["title"]):
+        with st.expander(_l(item["title"])):
             for key, text in item["source_details"].items():
-                st.write(f"**{key.title()}**: {text}")
-            st.write(f"**RAG source**: {item['rag_source']}")
-            st.write(f"**Feasibility reason**: {item['reason']}")
+                st.write(f"**{_l(key.title())}**: {_l(text)}")
+            st.write(f"**{_l('RAG source')}**: {_l(item['rag_source'])}")
+            st.write(f"**{_l('Feasibility reason')}**: {_l(item['reason'])}")
 
-    with st.expander("Local RAG knowledge"):
+    with st.expander(tr(lang, "local_rag")):
         for source in state["rag_sources"]:
-            st.markdown(f"**SAMPLE: {source['source']}**")
-            st.write(source["text"])
+            st.markdown(f"**{_l('SAMPLE')}: {source['source']}**")
+            if lang == "hi":
+                st.write("यह ज्ञान सामग्री मूल स्रोत भाषा में है; कृषि अधिकारी से स्थानीय पुष्टि करें।")
+            else:
+                st.write(source["text"])
 
     st.subheader(tr(lang, "gemini"))
-    st.write(state.get("gemini_note", tr(lang, "no_api")))
+    st.write(_l(state.get("gemini_note", tr(lang, "no_api"))))
 
 
 def action_plan_page():
@@ -232,34 +699,34 @@ def action_plan_page():
     plan = state["action_plan"]
 
     if plan["best"]:
-        st.success(f"{tr(lang, 'best')}: {plan['best']['title']}")
-        st.write(f"Feasibility: {plan['best']['feasibility']}")
-        st.write(f"Net result: INR {plan['best']['net']:,.2f}")
-        st.write(f"Next sowing date: {plan['next_sowing_date']}")
+        st.success(f"{tr(lang, 'best')}: {_l(plan['best']['title'])}")
+        st.write(f"{tr(lang, 'feasibility')}: {_l(plan['best']['feasibility'])}")
+        st.write(f"{tr(lang, 'net_result')}: ₹ {plan['best']['net']:,.2f}")
+        st.write(f"{tr(lang, 'next_sowing')}: {plan['next_sowing_date']}")
         st.subheader(tr(lang, "dated_steps"))
         for step in plan["best_steps"]:
-            st.write(f"**{step['date']}** — {step['text']}")
+            st.write(f"**{step['date']}** — {_l(step['text'])}")
     else:
-        st.error(plan["message"])
+        st.error(_l(plan["message"]))
 
     if plan["backup"]:
         st.subheader(tr(lang, "backup"))
-        st.write(plan["backup"]["title"])
-        st.write(f"Feasibility: {plan['backup']['feasibility']}")
+        st.write(_l(plan["backup"]["title"]))
+        st.write(f"{tr(lang, 'feasibility')}: {_l(plan['backup']['feasibility'])}")
         for step in plan["backup_steps"]:
-            st.write(f"**{step['date']}** — {step['text']}")
+            st.write(f"**{step['date']}** — {_l(step['text'])}")
 
     st.divider()
     approved = st.checkbox(tr(lang, "approval"))
     if st.button(tr(lang, "save")):
         if not approved:
-            st.warning("Approval is required before saving.")
+            st.warning(tr(lang, "approval_required"))
         else:
             try:
                 save_plan(state, approved=True)
-                st.success("Approved plan saved to SQLite.")
+                st.success(tr(lang, "saved_sqlite"))
             except (PermissionError, sqlite3.Error, OSError) as error:
-                st.error(f"Could not save the plan: {error}")
+                st.error(tr(lang, "save_failed", error=error))
 
 
 def history_page():
@@ -268,7 +735,7 @@ def history_page():
     try:
         history = get_history()
     except (sqlite3.Error, OSError) as error:
-        st.error(f"Could not read history: {error}")
+        st.error(tr(lang, "read_failed", error=error))
         return
     if not history:
         st.info(tr(lang, "history_empty"))
@@ -278,20 +745,26 @@ def history_page():
         [
             {
                 "ID": item["id"],
-                "Farmer": item["farmer_name"],
-                "District": item["district"],
-                "Crop": item["crop"],
-                "Saved": item["created_at"],
+                tr(lang, "farmer_name"): item["farmer_name"],
+                tr(lang, "district"): item["district"],
+                tr(lang, "crop"): _l(item["crop"]),
+                tr(lang, "saved_label"): item["created_at"],
             }
             for item in history
         ]
     )
     st.dataframe(summary, width="stretch", hide_index=True)
     for item in history:
-        with st.expander(f"Plan {item['id']} — {item['farmer_name']}"):
+        with st.expander(f"{tr(lang, 'plan')} {item['id']} — {item['farmer_name']}"):
             plan = item["plan"]["action_plan"]
-            st.write("Best:", plan["best"]["title"] if plan["best"] else "None")
-            st.write("Backup:", plan["backup"]["title"] if plan["backup"] else "None")
+            st.write(
+                f"{tr(lang, 'best')}: "
+                f"{_l(plan['best']['title']) if plan['best'] else tr(lang, 'best_none')}"
+            )
+            st.write(
+                f"{tr(lang, 'backup_prefix')}: "
+                f"{_l(plan['backup']['title']) if plan['backup'] else tr(lang, 'best_none')}"
+            )
             st.json(item["plan"])
 
 
@@ -319,7 +792,7 @@ def main():
         format_func=lambda key: tr(lang, key),
         key="page_choice",
     )
-    st.sidebar.caption("SAMPLE starter app • Python + Streamlit")
+    st.sidebar.caption(_l("SAMPLE starter app • Python + Streamlit"))
 
     if page == "home":
         home_page()
