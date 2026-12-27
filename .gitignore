@@ -1,0 +1,6 @@
+.env
+data/history.sqlite
+data/history.sqlite-*
+__pycache__/
+*.pyc
+.venv/

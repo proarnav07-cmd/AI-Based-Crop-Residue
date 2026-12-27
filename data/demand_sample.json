@@ -1,0 +1,12 @@
+{
+  "SAMPLE": "Demo demand only. No buyer names or real prices are provided.",
+  "districts": {
+    "Demo District": {
+      "Rice": {
+        "demand": "SAMPLE demand reported",
+        "price_per_tonne": 800,
+        "source": "SAMPLE demo demand and price"
+      }
+    }
+  }
+}

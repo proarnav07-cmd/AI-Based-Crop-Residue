@@ -1,0 +1,5 @@
+SAMPLE starter knowledge: Biomass sale
+
+Dry residue may be sold only after crop, quantity, moisture, price, and
+acceptance are confirmed with a real local processor. The starter rule is
+2 days. This file does not name a buyer or guarantee demand or price.

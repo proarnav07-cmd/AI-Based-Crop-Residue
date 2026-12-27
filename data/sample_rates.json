@@ -1,0 +1,104 @@
+{
+  "SAMPLE": "Starter demo assumptions only. Verify with an agriculture officer.",
+  "units": {
+    "yield": "tonnes per acre",
+    "residue": "tonnes",
+    "currency": "INR",
+    "emissions": "tonnes CO2e",
+    "transport_rate": "INR per km"
+  },
+  "crop_residue_ratios": {
+    "Rice": {"ratio": 1.5, "source": "SAMPLE starter residue-to-crop ratio"},
+    "Wheat": {"ratio": 1.3, "source": "SAMPLE starter residue-to-crop ratio"},
+    "Maize": {"ratio": 1.2, "source": "SAMPLE starter residue-to-crop ratio"},
+    "Sugarcane": {"ratio": 0.25, "source": "SAMPLE starter residue-to-crop ratio"},
+    "Cotton": {"ratio": 2.0, "source": "SAMPLE starter residue-to-crop ratio"}
+  },
+  "options": {
+    "compost": {
+      "title": "Composting",
+      "cost_per_acre": 1200,
+      "time_days": 30,
+      "emission_factor": 0.60,
+      "transport_required": false,
+      "income_eligible": false,
+      "source": "SAMPLE demo cost, time, and emissions factor",
+      "steps": [
+        {"offset": 0, "text": "Confirm a safe compost area and check local method."},
+        {"offset": 2, "text": "Arrange residue, water, and turning access."},
+        {"offset": 5, "text": "Start the pile and record moisture and turning dates."},
+        {"offset": 15, "text": "Turn and inspect; ask an officer if the pile is not decomposing."}
+      ]
+    },
+    "mulching": {
+      "title": "Mulching / in-field use",
+      "cost_per_acre": 800,
+      "time_days": 2,
+      "emission_factor": 0.50,
+      "transport_required": false,
+      "income_eligible": false,
+      "source": "SAMPLE demo cost, time, and emissions factor",
+      "steps": [
+        {"offset": 0, "text": "Ask an agriculture officer whether residue should be mulched for this crop."},
+        {"offset": 1, "text": "Check machine access and field moisture."},
+        {"offset": 2, "text": "Mulch only the tested area first and inspect the result."}
+      ]
+    },
+    "fodder": {
+      "title": "Fodder use",
+      "cost_per_acre": 500,
+      "time_days": 7,
+      "emission_factor": 0.25,
+      "transport_required": true,
+      "income_eligible": true,
+      "source": "SAMPLE demo cost, time, and emissions factor",
+      "steps": [
+        {"offset": 0, "text": "Ask a livestock officer about safe fodder suitability."},
+        {"offset": 2, "text": "Confirm dry storage and local demand; do not assume a buyer."},
+        {"offset": 5,"text": "Arrange transport only after demand and acceptance are confirmed."}
+      ]
+    },
+    "mushroom": {
+      "title": "Mushroom farming",
+      "cost_per_acre": 1500,
+      "time_days": 20,
+      "emission_factor": 0.40,
+      "transport_required": true,
+      "income_eligible": false,
+      "source": "SAMPLE demo cost, time, and emissions factor",
+      "steps": [
+        {"offset": 0, "text": "Ask a local mushroom trainer about substrate and hygiene."},
+        {"offset": 3, "text": "Arrange clean dry straw and a suitable shaded space."},
+        {"offset": 7, "text": "Prepare a small trial batch before scaling."}
+      ]
+    },
+    "biogas": {
+      "title": "Biogas",
+      "cost_per_acre": 2500,
+      "time_days": 45,
+      "emission_factor": 0.75,
+      "transport_required": false,
+      "income_eligible": false,
+      "source": "SAMPLE demo cost, time, and emissions factor",
+      "steps": [
+        {"offset": 0, "text": "Ask a biogas technician to inspect the digester and feedstock."},
+        {"offset": 5, "text": "Confirm safe operating limits and local service support."},
+        {"offset": 10, "text": "Run a small approved trial before regular use."}
+      ]
+    },
+    "biomass_sale": {
+      "title": "Biomass sale",
+      "cost_per_acre": 900,
+      "time_days": 2,
+      "emission_factor": 0.70,
+      "transport_required": true,
+      "income_eligible": true,
+      "source": "SAMPLE demo cost, time, and emissions factor",
+      "steps": [
+        {"offset": 0, "text": "Ask an agriculture officer to help verify nearby demand."},
+        {"offset": 1, "text": "Confirm crop, moisture, quantity, and price directly; no buyer is assumed."},
+        {"offset": 2, "text": "Arrange transport only after written acceptance and a safe route."}
+      ]
+    }
+  }
+}

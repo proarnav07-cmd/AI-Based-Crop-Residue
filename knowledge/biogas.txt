@@ -1,0 +1,5 @@
+SAMPLE starter knowledge: Biogas
+
+A biogas digester can process wet residue only when a compatible digester,
+safe operating rules, and trained support are available. The starter rule is
+45 days. Confirm feedstock limits and safety with a qualified technician.
