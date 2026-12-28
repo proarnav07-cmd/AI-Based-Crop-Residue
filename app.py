@@ -797,15 +797,18 @@ def main():
     if target_page:
         st.session_state["page_choice"] = target_page
 
-    lang_choice = st.sidebar.radio(
+    st.markdown(f"### {tr(_lang(), 'website_controls')}")
+    control_lang, control_page = st.columns([1, 2])
+    lang_choice = control_lang.radio(
         "Language / भाषा", ["English", "हिंदी"], key="language_choice"
     )
     lang = "hi" if lang_choice == "हिंदी" else "en"
-    page = st.sidebar.radio(
-        "Page",
+    page = control_page.radio(
+        tr(lang, "page_label"),
         ["home", "form", "results", "plan", "history"],
         format_func=lambda key: tr(lang, key),
         key="page_choice",
+        horizontal=True,
     )
     st.sidebar.caption(_l("SAMPLE starter app • Python + Streamlit"))
 
