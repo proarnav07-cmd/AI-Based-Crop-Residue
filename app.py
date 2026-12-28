@@ -14,7 +14,7 @@ from i18n import localize, tr
 
 
 st.set_page_config(
-    page_title="Crop Residue Circular Economy",
+    page_title="Khet Chakra — Crop Residue Circular Economy",
     page_icon="🌱",
     layout="wide",
 )
@@ -293,6 +293,21 @@ def home_page():
           <div class="pipeline-card"><strong>2. {_l("Options")}</strong><span>{_l("Retrieve local knowledge and reject unsuitable choices.")}</span></div>
           <div class="pipeline-card"><strong>3. {_l("Cost & Impact")}</strong><span>{_l("Calculate cost, income, net result, time, and emissions.")}</span></div>
           <div class="pipeline-card"><strong>4. {_l("Action Plan")}</strong><span>{_l("Choose the best option, backup, and dated steps.")}</span></div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+    st.subheader(_l("Possible residue uses"))
+    st.caption(_l("The assessment checks these uses against your residue, budget, time, machines, and local demand."))
+    st.markdown(
+        f"""
+        <div class="pipeline-grid">
+          <div class="pipeline-card"><strong>♻️ {_l("Composting")}</strong><span>{_l("Convert residue into soil-improving compost.")}</span></div>
+          <div class="pipeline-card"><strong>🌱 {_l("Mulching / in-field use")}</strong><span>{_l("Keep suitable residue in the field to protect soil.")}</span></div>
+          <div class="pipeline-card"><strong>🐄 {_l("Fodder use")}</strong><span>{_l("Use suitable dry residue as livestock fodder.")}</span></div>
+          <div class="pipeline-card"><strong>🍄 {_l("Mushroom farming")}</strong><span>{_l("Use suitable straw as a mushroom-growing material.")}</span></div>
+          <div class="pipeline-card"><strong>🔥 {_l("Biogas")}</strong><span>{_l("Use suitable wet residue in an approved digester.")}</span></div>
+          <div class="pipeline-card"><strong>🚚 {_l("Biomass sale")}</strong><span>{_l("Send accepted residue to a confirmed biomass user.")}</span></div>
         </div>
         """,
         unsafe_allow_html=True,
