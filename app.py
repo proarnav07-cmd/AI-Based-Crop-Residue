@@ -315,7 +315,7 @@ def home_page():
 
     st.markdown(
         f"""
-        **A useful 60-second check**
+        **{_l("A useful 60-second check")}**
         1. {_l("Tell us what residue is available.")}
         2. {_l("Tell us what is already reused.")}
         3. {_l("Get one clear next action for the true surplus.")}
