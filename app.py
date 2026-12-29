@@ -262,6 +262,7 @@ def _seed_defaults(force=False):
         "moisture": "Dry",
         "distance": "10",
         "transport_rate": "5",
+        "local_contact": "",
     }
     for key, value in defaults.items():
         if force or key not in st.session_state:
@@ -272,6 +273,97 @@ def _show_warning(state):
     st.warning(tr(_lang(), "low_confidence") + ": " + tr(_lang(), "officer"))
     for warning in state.get("warnings", []):
         st.caption("• " + _l(warning))
+
+
+def _farmer_action_toolkit(state):
+    """Turn the calculation into something a farmer can use immediately."""
+    lang = _lang()
+    info = state["input"]
+    assessment = state["assessment"]
+    plan = state["action_plan"]
+    best = plan.get("best")
+    backup = plan.get("backup")
+    best_title = _l(best["title"]) if best else tr(lang, "best_none")
+    backup_title = _l(backup["title"]) if backup else tr(lang, "best_none")
+    contact = str(info.get("local_contact") or "").strip()
+
+    st.subheader(tr(lang, "farmer_toolkit"))
+    st.caption(tr(lang, "toolkit_intro"))
+    readiness = 0
+    if best:
+        readiness += 40
+    if best and best.get("demand_known"):
+        readiness += 20
+    if contact:
+        readiness += 25
+    if best and best.get("cost", 0) <= info.get("budget", 0):
+        readiness += 15
+    readiness = min(readiness, 100)
+    ready_col, contact_col = st.columns([1, 2])
+    with ready_col:
+        st.metric(tr(lang, "action_readiness"), f"{readiness}%")
+        st.progress(readiness / 100, text=tr(lang, "action_readiness_note", score=readiness))
+    with contact_col:
+        st.info(
+            f"{tr(lang, 'contact_status')}: "
+            f"{contact if contact else tr(lang, 'no_contact')}"
+        )
+
+    message = "\n".join(
+        [
+            tr(lang, "message_greeting"),
+            f"{tr(lang, 'message_residue')} {assessment['surplus_tonnes']:,.2f} {_l('tonnes')}.",
+            f"{tr(lang, 'message_crop')} {_l(info['crop'])}; {tr(lang, 'message_type')} {_l(info['residue_type'])}; {tr(lang, 'message_moisture')} {_l(info['moisture'])}.",
+            f"{tr(lang, 'message_need')} {best_title}; {tr(lang, 'message_backup')} {backup_title}.",
+            f"{tr(lang, 'message_ask')}",
+            f"{tr(lang, 'message_farmer')} {info.get('farmer_name') or tr(lang, 'farmer_name')}.",
+        ]
+    )
+    st.text_area(tr(lang, "copy_message"), value=message, height=180, key="farmer_action_message")
+    download_col, csv_col = st.columns(2)
+    with download_col:
+        st.download_button(
+            tr(lang, "download_message"),
+            data=message,
+            file_name="khet_chakra_farmer_message.txt",
+            mime="text/plain",
+            key="download_farmer_message",
+            width="stretch",
+        )
+    with csv_col:
+        rows = [
+            {
+                tr(lang, "Option"): _l(item["title"]),
+                tr(lang, "usefulness"): item["usefulness"],
+                tr(lang, "Status"): _l(item["status"]),
+                tr(lang, "cost_label"): item["cost"],
+                tr(lang, "income_label"): item["income"],
+                tr(lang, "net_label"): item["net"],
+                tr(lang, "time_label"): item["time_days"],
+            }
+            for item in sorted(state.get("comparisons", []), key=lambda item: item["usefulness"], reverse=True)
+        ]
+        csv_data = pd.DataFrame(rows).to_csv(index=False).encode("utf-8-sig")
+        st.download_button(
+            tr(lang, "download_comparison"),
+            data=csv_data,
+            file_name="khet_chakra_comparison.csv",
+            mime="text/csv",
+            key="download_comparison_csv",
+            width="stretch",
+        )
+
+    with st.expander(tr(lang, "questions_to_ask"), expanded=True):
+        for index, question in enumerate(
+            [
+                tr(lang, "ask_acceptance"),
+                tr(lang, "ask_price"),
+                tr(lang, "ask_pickup"),
+                tr(lang, "ask_safety"),
+            ],
+            start=1,
+        ):
+            st.checkbox(question, key=f"action_check_{index}")
 
 
 def home_page():
@@ -468,6 +560,11 @@ def form_page():
             key="transport_rate",
             help=_l("Example: 5 INR per km"),
         )
+        st.text_input(
+            tr(lang, "known_contact"),
+            key="local_contact",
+            help=tr(lang, "known_contact_help"),
+        )
         c1, c2 = st.columns(2)
         if c1.button(tr(lang, "back"), width="stretch"):
             st.session_state["wizard_step"] = 2
@@ -515,6 +612,7 @@ def form_page():
                 "moisture": st.session_state["moisture"],
                 "distance": st.session_state["distance"],
                 "transport_rate": st.session_state["transport_rate"],
+                "local_contact": st.session_state.get("local_contact", ""),
             }
             progress_placeholder = st.empty()
             progress_bar = st.progress(0)
@@ -676,11 +774,13 @@ def results_page():
                 {tr(lang, "Option"): _l(item["title"]), f"{tr(lang, 'usefulness')} (%)": item["usefulness"]}
                     for item in ranked
                 ]
-            ).set_index("Option")
+            ).set_index(tr(lang, "Option"))
             st.bar_chart(chart_data)
     else:
         st.info(tr(lang, "No surplus residue remains after existing reuse. No new option is needed."))
         st.success(_l(plan["today_action"]))
+
+    _farmer_action_toolkit(state)
 
     st.subheader(tr(lang, "source"))
     for item in state["comparisons"]:
