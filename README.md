@@ -28,6 +28,14 @@ such as rice husk, bran, oilcake, or bagasse, the farmer enters the actual
 quantity directly. If the true surplus is zero, the app stops and does not
 recommend a fake option.
 
+## Farmer Action Toolkit
+
+After the assessment, the Results page provides an action-readiness score, a
+copy-ready message for a buyer, machine owner, or agriculture officer, a
+confirmation checklist for acceptance, price, pickup, and safety, and
+downloads for the message and ranked comparison CSV. The optional known-contact
+field is used in the readiness check; the app never invents a contact.
+
 ## Folder structure
 
 ```text
@@ -115,8 +123,8 @@ GEMINI_MODEL = "gemini-2.0-flash"
 The key is optional. If it is blank or unavailable, the app uses the local
 Python results and shows a Gemini fallback message.
 
-The current local Git repository has already been initialized and committed.
-The remote GitHub repository and authentication still need to be completed.
+The public GitHub repository is ready for deployment, and the `main` branch
+contains the latest Farmer Action Toolkit changes.
 
 ## Demo demand
 
